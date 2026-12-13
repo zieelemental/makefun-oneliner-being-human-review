@@ -1,25 +1,26 @@
-// Funniest One-Line Review of Being Human — entry for u-hamsyh-funniest-one-line-review-of-being-human-wins-8e61f20b
-// Writes the final entry text to $MAKEFUN_OUTPUT_DIR/entry.txt
-// (falling back to /output/entry.txt). Deterministic, no network,
-// no external imports. Gate: at most 180 characters.
-import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+// Funniest One-Line Review of Being Human Wins — make.fun entry.
+// One sentence, 21 words, closes with the star rating as part of the joke:
+// the open world is stunning, the hardware (battery, knees, memory) is not.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const ENTRY = "Stunning open world, but battery dies daily, knees make sound effects, and I keep forgetting why I entered this room. ★★☆☆☆";
+const ENTRY =
+  "Stunning open world, but battery dies daily, knees make sound effects, and I keep forgetting why I entered this room. ★★☆☆☆";
+const GATE_MAX = 180;
 
-function validate(s: string): void {
-  const chars = [...s];
-  if (chars.length < 1 || chars.length > 180) {
-    throw new Error(`entry must be 1-180 characters, got ${chars.length}`);
+function assertValid(text: string): void {
+  const chars = [...text];
+  if (chars.length < 1 || chars.length > GATE_MAX) {
+    throw new Error(`entry must be 1-${GATE_MAX} characters, got ${chars.length}`);
   }
-  if (s.trim().length === 0) throw new Error("entry must not be only white space");
-  if (Buffer.from(s, "utf8").toString("utf8") !== s) throw new Error("entry is not valid UTF-8");
+  if (text.trim().length === 0) throw new Error("entry must not be only white space");
+  if (text.includes("\n")) throw new Error("entry must be a single line");
 }
 
-validate(ENTRY);
+assertValid(ENTRY);
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, ENTRY + "\n", "utf8");
-validate(readFileSync(outPath, "utf8").replace(/\n$/, ""));
-console.log(`Wrote ${[...ENTRY].length} characters to ${outPath} (gate: <=180)`);
+assertValid(readFileSync(outPath, "utf8").replace(/\n$/, ""));
+console.log(`entry.txt written (${[...ENTRY].length}/${GATE_MAX} characters)`);
